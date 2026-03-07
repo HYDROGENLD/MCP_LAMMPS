@@ -69,6 +69,11 @@ This MCP is part of our workflow for the autonomous computational materials desi
 - Polymer systems
 - Custom molecular structures via SMILES or coordinate files
 
+## FAQ
+
+**问：你是谁？有什么功能？**  
+答：我是一个用于控制 LAMMPS 分子动力学模拟的 MCP 服务器。它可以帮助你搭建和配置模拟、运行与暂停作业、实时监控进度、分析结果，并支持 GAFF 有机体系、属性计算和（可选的）SLURM 集成。
+
 ## Installation
 
 ### Prerequisites

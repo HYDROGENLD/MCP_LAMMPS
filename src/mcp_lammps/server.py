@@ -54,7 +54,7 @@ class LAMMPSServer:
         self.name = name
         self.instructions = instructions
         self.work_dir = work_dir or Path.cwd() / "lammps_workspace"
-        self.work_dir.mkdir(exist_ok=True)
+        self.work_dir.mkdir(parents=True, exist_ok=True)
         
         # Set up logging
         logging.getLogger().setLevel(getattr(logging, log_level.upper()))
@@ -85,6 +85,62 @@ class LAMMPSServer:
         self._register_tools()
         
         logger.info(f"LAMMPS MCP Server initialized with work directory: {self.work_dir}")
+
+    def get_overview(self) -> Dict[str, Any]:
+        """
+        Return a high-level description of the server and its capabilities.
+        """
+        capability_summary = [
+            {
+                "category": "simulation_setup",
+                "description": "Create simulations, load structures, and prepare force fields"
+            },
+            {
+                "category": "simulation_control",
+                "description": "Run, pause, resume, and stop LAMMPS simulations"
+            },
+            {
+                "category": "organic_workflows",
+                "description": "Build GAFF-based organic liquids and multi-component mixtures"
+            },
+            {
+                "category": "monitoring",
+                "description": "Track progress, thermodynamic data, and log outputs in real time"
+            },
+            {
+                "category": "analysis",
+                "description": "Post-process trajectories and thermodynamic outputs"
+            },
+            {
+                "category": "property_calculation",
+                "description": "Estimate viscosity, diffusion, thermal conductivity, and related properties"
+            },
+            {
+                "category": "slurm_integration",
+                "description": "Submit and track jobs on SLURM clusters when available",
+                "available": bool(self.slurm_manager and self.slurm_manager.is_available())
+            }
+        ]
+
+        components = {
+            "lammps_interface": bool(self.lammps_interface),
+            "simulation_manager": bool(self.simulation_manager),
+            "data_handler": bool(self.data_handler),
+            "slurm_manager": {
+                "configured": self.slurm_manager is not None,
+                "available": bool(self.slurm_manager and self.slurm_manager.is_available())
+            }
+        }
+
+        return {
+            "name": self.name,
+            "summary": "LAMMPS MCP server for molecular dynamics workflows and analysis.",
+            "summary_zh": "我是一个用于控制 LAMMPS 分子动力学模拟的 MCP 服务器，支持搭建、运行、监控和分析仿真。",
+            "instructions": self.instructions,
+            "work_directory": str(self.work_dir),
+            "components": components,
+            "capabilities": capability_summary
+        }
     
     def _register_tools(self) -> None:
         """Register all available tools with the MCP server."""
@@ -94,8 +150,10 @@ class LAMMPSServer:
         from .tools.monitoring_tools import register_monitoring_tools
         from .tools.organic_tools import register_organic_tools
         from .tools.property_tools import register_property_tools
+        from .tools.info_tools import register_info_tools
         
         # Register tools from each module
+        register_info_tools(self.server, self)
         register_setup_tools(self.server, self)
         register_control_tools(self.server, self)
         register_analysis_tools(self.server, self)

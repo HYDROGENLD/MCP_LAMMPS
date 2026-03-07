@@ -38,6 +38,10 @@ try:
 except ImportError:
     logger.error("OpenFF Toolkit not available. Please install: pip install openff-toolkit openff-interchange")
     OPENFF_AVAILABLE = False
+    ForceField = None  # type: ignore
+    Molecule = None  # type: ignore
+    Topology = None  # type: ignore
+    Interchange = None  # type: ignore
 
 try:
     from rdkit import Chem
