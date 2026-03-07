@@ -22,9 +22,9 @@ class TestLAMMPSServer:
         assert server.simulation_manager is not None
         assert server.data_handler is not None
     
-    def test_server_with_custom_work_dir(self):
+    def test_server_with_custom_work_dir(self, tmp_path):
         """Test server initialization with custom work directory."""
-        work_dir = Path("/home/zhenghaowu/mcp_lammps/test_lammps_workspace")
+        work_dir = tmp_path / "test_lammps_workspace"
         server = LAMMPSServer(work_dir=work_dir)
         assert server.work_dir == work_dir
         assert work_dir.exists()
@@ -71,6 +71,16 @@ class TestLAMMPSServer:
         # Test that run_async method exists
         assert hasattr(server, 'run_async')
         assert callable(server.run_async)
+
+    def test_server_overview(self):
+        """Server overview should describe identity and capabilities."""
+        server = LAMMPSServer()
+        overview = server.get_overview()
+
+        assert overview["name"] == server.name
+        assert "capabilities" in overview and len(overview["capabilities"]) > 0
+        assert overview["components"]["lammps_interface"] is True or overview["components"]["lammps_interface"] is False
+        assert "summary_zh" in overview
     
     def test_server_logging(self):
         """Test server logging configuration."""
